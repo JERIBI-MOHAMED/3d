@@ -220,3 +220,12 @@ The Arabic is shaped with HarfBuzz, so the letter forms join correctly, ligature
 - **Print:** flat, 0.20 mm. The color changes once, at **5.20 mm** (white up to 5.0 mm, black above). Without the CFS: single-color STL, pause at 5.20 mm.
 - **One line:** `python3 sign/make_sign.py ruqaa --line` puts the whole phrase on one line. The plaque fits the text: **160 x 40 mm** in Ruqaa, 160 x 38 mm in Amiri. Files are `stl/sign_mornaguia_<font>_line.3mf` (plus STLs), with the same colors and the same color change at 5.20 mm.
 - **Fixed size:** `python3 sign/make_sign.py ruqaa --size=120x40` makes a **120 x 40 mm** plaque. The text is fitted inside 5 mm margins (110 x 15.8 mm in Ruqaa). Files are `stl/sign_mornaguia_<font>_120x40.3mf` (plus STLs).
+
+# Spiral fluted vase (`vase/make_vase.py`)
+
+A bulb-shaped vase with 32 sharp, folded-paper ribs that twist 110° from bottom to top, and a narrow neck: **12.3 x 12.3 x 20 cm**.
+`python3 vase/make_vase.py` -> `stl/vase_spiral.stl`. The profile, number of ribs, rib depth, twist and height are parameters at the top of the file.
+**Print in spiral vase mode** (Creality Print: Others → *Spiral vase*). The printer draws only the outer wall in one continuous spiral, with no seam and no top.
+- 0.4 mm nozzle; set the **line width to 0.6-0.8 mm** for a stronger wall (or leave 0.45 for a lighter, more translucent look).
+- 0.2 mm layers, 3-4 bottom layers, no supports, no brim. Use PLA (matte or silk), or PETG if it will hold water.
+- To make it watertight for real flowers, use a 0.8 mm line width, or put a glass or plastic cup inside.
