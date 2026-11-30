@@ -36,6 +36,9 @@ def vase_mesh():
     z = np.linspace(0, 1, NZ)
     t = np.linspace(0, 2 * np.pi, NT, endpoint=False)
     Z, T = np.meshgrid(z, t, indexing="ij")
+    # twist the grid with the ribs: every ridge and valley then runs exactly along a line of vertices, so the
+    # sharp edges are straight smooth lines instead of a sawtooth crossing the triangles diagonally
+    T = T - np.radians(TWIST_DEG) * Z
     R = radius(Z, T)
     verts = np.stack([R * np.cos(T), R * np.sin(T), Z * HEIGHT], -1).reshape(-1, 3)
     faces = []
