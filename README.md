@@ -52,7 +52,7 @@ Fit checks (boolean): block/top 0 interference when seated, door swings freely 1
 Each keychain is a colored base with a key-ring tab (4.5 mm hole) and the crest's details raised on top in the second color. The crests sit on their shield plus a 1.2 mm outline.
 The Brand is a **cut-out**: the black base follows the symbol (1.5 mm outline), so the triangles inside the diamonds are open, and the ring tab overlaps the tip of the stem for strength.
 Regenerate after changing the parameters at the top of the script:
-`pip install shapely trimesh svgelements manifold3d mapbox_earcut matplotlib scipy && python3 keychain/make_keychain.py [css|ca|brand|est|est_flat|moon|sleep|mafia|flame|lorenzo|lorenzo_tag|kratos|goku|fcb|all]`
+`pip install shapely trimesh svgelements manifold3d mapbox_earcut matplotlib scipy && python3 keychain/make_keychain.py [css|ca|brand|est|est_flat|moon|sleep|mafia|flame|lorenzo|lorenzo_tag|kratos|goku|fcb|liverbird|all]`
 
 Files in `stl/`, `<p>` = `css`, `ca`, `brand` or `est`:
 
@@ -188,6 +188,13 @@ The photo's thin hanging loop is replaced by the usual 4.5 mm ring tab, set on t
 
 **K2 SE + CFS:** `stl/fcb_keychain_2color.3mf` is preset with `white_base` on filament 1 (white, 1A) and `black_relief` on 2 (black, 1B): one color change at 3.40 mm.
 Without the CFS: single-color STL in white, pause at 3.40 mm and switch to black.
+
+### Liver bird keychain (`liverbird`), one color
+
+Red cut-out traced from a photo of a printed one (`keychain/liverbird_reference.jpg`), **46.8 x 73 x 3 mm**, with the 4.5 mm ring tab on the head where the photo's loop was.
+The photo shows the darker side walls, so only the bright red top face is kept; glare pits are filled and the edges smoothed. Feather tips are at least 0.84 mm wide.
+
+**K2 SE:** `stl/liverbird_keychain_1color.3mf` (body on filament 4, red, 1D) or `stl/liverbird_keychain_red.stl`. 0.2 mm layers, 3 walls, 15% infill, no supports. Turn on Arachne + "Detect thin walls" for the feather tips.
 
 # Logo to SVG (`svg/raster_to_svg.py`)
 

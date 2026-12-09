@@ -792,6 +792,41 @@ def crest_fcb(width=50.0):
     return shield, shield.difference(white)
 
 
+def crest_liverbird(height=75.0):
+    """Liver bird cut-out (one color) traced from a photo of a printed one (liverbird_reference.jpg).
+
+    The photo is slightly from the side, so the darker red side walls show: only the bright red top face is
+    kept (red hue and a blurred red level > 160). Its hanging loop is removed (build_2d adds the usual tab on the
+    head). Pieces cut off by glare are bridged back to the body, then the edges are smoothed. `height` is the bird's height in mm.
+    """
+    from PIL import Image
+    from scipy import ndimage as ndi
+    a = np.array(Image.open(os.path.join(HERE, "liverbird_reference.jpg")).convert("RGB")).astype(float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    face = (r > g + 50) & (r > b + 50) & (ndi.gaussian_filter(r, 2.5) > 160)
+    face[:548, 600:830] = False                                           # the photo's hanging loop
+    face = ndi.binary_closing(face, iterations=2)
+    holes = ndi.binary_fill_holes(face) & ~face
+    lab, n = ndi.label(holes)
+    face |= np.r_[False, ndi.sum(holes, lab, range(1, n + 1)) < 2000][lab]   # fill glare pits, keep real gaps
+    lab, n = ndi.label(face)
+    face = np.r_[False, ndi.sum(face, lab, range(1, n + 1)) >= 300][lab]
+    ys, xs = np.nonzero(face)
+    px_mm = height / (ys.max() - ys.min() + 1)
+    bird = mask_to_shapes(face, px_mm, sigma=2.0)
+    pieces = sorted([p for p in getattr(bird, "geoms", [bird]) if p.area > 0.5], key=lambda p: -p.area)
+    from shapely.ops import nearest_points
+    body = pieces[0]
+    for p in pieces[1:]:
+        pa, pb = nearest_points(p, body)
+        body = unary_union([body, p, LineString([pa, pb]).buffer(0.6)])
+    body = body.buffer(0.35).buffer(-0.7).buffer(0.35)                  # smooth the ragged glare edges
+    body = max(getattr(body, "geoms", [body]), key=lambda p: p.area)
+    bird = thicken(body, MIN_STROKE)                                     # feather tips >= 0.84 mm
+    # tab on the head, where the photo's loop was (column 715); build_2d finds the outline's top there
+    return affinity.translate(bird, -715 * px_mm, 0), Polygon()
+
+
 LOGOS = {
     "css": dict(name="CS Sfaxien", crest=crest_css, base="black", top="white", relief_t=0.8,
                 colors=("#0d0d0d", "#f2f2f2")),
@@ -831,6 +866,9 @@ LOGOS = {
     # FC Barcelona line-art from a photo of a printed one: white shield, black lines raised 1.0 mm
     "fcb": dict(name="FC Barcelona", crest=crest_fcb, base="white", top="black", relief_t=1.0,
                 colors=("#ededed", "#1c1c1c"), border=0, tab_overlap=2.0, tab_on_outline=True),
+    # one-color red cut-out, 3 mm thick, ring on the head
+    "liverbird": dict(name="Liver bird", crest=crest_liverbird, base="red", top="red", relief_t=0, base_t=3.0,
+                      colors=("#c8101a", "#c8101a"), border=0, tab_overlap=2.0, tab_on_outline=True, single=True),
 }
 
 
@@ -935,6 +973,8 @@ def preview(base, white, path, logo, thickness, extra=None):
     def draw(ax, g, color):
         # one compound path per polygon (holes wound the other way) so islands inside holes stay visible
         for p in getattr(g, "geoms", [g]):
+            if p.is_empty:
+                continue
             p = orient(p, 1)
             rings = [np.asarray(p.exterior.coords)] + [np.asarray(i.coords) for i in p.interiors]
             codes = np.concatenate([[MPath.MOVETO] + [MPath.LINETO] * (len(r) - 2) + [MPath.CLOSEPOLY] for r in rings])
@@ -964,6 +1004,15 @@ def make(key):
     relief_t = logo["relief_t"]
     base_t = logo.get("base_t", BASE_T)
     base = extrude(base2d, base_t, 0)
+    if logo.get("single"):
+        # one color: just the cut-out body
+        assert base.is_volume
+        pre = os.path.join(ROOT, "stl", f"{key}_keychain")
+        base.export(f"{pre}_{logo['base']}.stl")
+        write_3mf(f"{pre}_1color.3mf", f"{logo['name']} keychain", [(f"{logo['base']}_body", base, FILAMENT[logo["base"]])])
+        preview(base2d, Polygon(), os.path.join(ROOT, "images", f"{key}_keychain_preview.png"), logo, base_t)
+        print(key, "watertight", base.is_watertight, "extents", np.round(base.extents, 2), "volume", round(base.volume, 1))
+        return
     white = extrude(white2d, relief_t, base_t)
     flat = logo.get("flat", False)
     if flat:
