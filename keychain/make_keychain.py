@@ -701,6 +701,32 @@ def crest_kratos():
     return t(outline), t(lines), t(mark)
 
 
+def crest_kanji(char="悟", disc_d=45.0, ring_w=2.0, char_h=29.0, bold=0.9):
+    """Round medallion with one raised kanji inside a raised ring (Goku's "悟" by default).
+
+    The glyph comes from WenQuanYi Zen Hei (installed system font, not shipped here), made bolder by `bold` mm.
+    """
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.textpath import TextPath
+    font = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
+    path = TextPath((0, 0), char, size=100, prop=FontProperties(fname=font))
+    g = Polygon()
+    for ring in path.to_polygons(closed_only=True):
+        if len(ring) >= 3:
+            g = g.symmetric_difference(Polygon(ring).buffer(0))
+    x0, y0, x1, y1 = g.bounds
+    s = char_h / max(x1 - x0, y1 - y0)
+    g = affinity.scale(g, s, s, origin=(0, 0))
+    x0, y0, x1, y1 = g.bounds
+    g = affinity.translate(g, -(x0 + x1) / 2, -(y0 + y1) / 2).buffer(bold, join_style="mitre", mitre_limit=2)
+    r = disc_d / 2
+    disc = Point(0, 0).buffer(r, 256)
+    ring = disc.difference(Point(0, 0).buffer(r - ring_w, 256))
+    shield = affinity.translate(disc, 0, -r)
+    top = affinity.translate(unary_union([ring, thicken(g, MIN_STROKE / 2)]), 0, -r)
+    return shield, top
+
+
 LOGOS = {
     "css": dict(name="CS Sfaxien", crest=crest_css, base="black", top="white", relief_t=0.8,
                 colors=("#0d0d0d", "#f2f2f2")),
@@ -734,6 +760,9 @@ LOGOS = {
     # 3 colors: white base, black lines and red mark raised on top (multi-color unit for the top layers)
     "kratos": dict(name="Kratos", crest=crest_kratos, base="white", top="black", extra="red", relief_t=1.0,
                    colors=("#ededed", "#1c1c1c", "#b3202c"), border=0),
+    # Goku medallion: white disc and tab, black ring and kanji raised 1.0 mm (like the photo)
+    "goku": dict(name="Goku kanji", crest=crest_kanji, base="white", top="black", relief_t=1.0,
+                 colors=("#ededed", "#1c1c1c"), border=0, tab_overlap=1.8),
 }
 
 
