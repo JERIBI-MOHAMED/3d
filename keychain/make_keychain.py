@@ -727,6 +727,20 @@ def crest_kanji(char="悟", disc_d=45.0, ring_w=2.0, char_h=29.0, bold=0.9):
     return shield, top
 
 
+def font_letter(ch, bounds, font="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
+    """One letter from a bold font, stretched to fill bounds (x0, y0, x1, y1) in mm."""
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.textpath import TextPath
+    g = Polygon()
+    for ring in TextPath((0, 0), ch, size=100, prop=FontProperties(fname=font)).to_polygons(closed_only=True):
+        if len(ring) >= 3:
+            g = g.symmetric_difference(Polygon(ring).buffer(0))
+    a0, b0, a1, b1 = g.bounds
+    x0, y0, x1, y1 = bounds
+    g = affinity.scale(g, (x1 - x0) / (a1 - a0), (y1 - y0) / (b1 - b0), origin=(a0, b0))
+    return affinity.translate(g, x0 - a0, y0 - b0)
+
+
 def crest_fcb(width=50.0):
     """FC Barcelona line-art crest rebuilt from a photo of a printed one (fcb_reference.jpg, straight front view).
 
@@ -741,6 +755,13 @@ def crest_fcb(width=50.0):
     lab, n = ndi.label(dark)
     sizes = ndi.sum(dark, lab, range(1, n + 1))
     dark = np.r_[False, sizes >= 40][lab]                                 # drop print-texture specks
+    # the printed "FCB" letters are blobby (the B's holes closed up): note their boxes, redraw them from a font
+    letters = []
+    for i, (sr, sc) in enumerate(ndi.find_objects(lab)):
+        if 990 < sr.start and sr.stop < 1120 and sr.stop - sr.start > 30:
+            letters.append((sc.start, sr.start, sc.stop, sr.stop))
+            dark[lab == i + 1] = False
+    letters.sort()
     shield_px = ndi.binary_fill_holes(lab == (np.argmax(sizes) + 1))
     # cut the ring: under it, the shield top follows a straight line between the arch on either side
     xa, xb = 630, 776
@@ -761,6 +782,8 @@ def crest_fcb(width=50.0):
     light = np.r_[False, ndi.sum(light, lab, range(1, n + 1)) >= 120][lab]
     light = ndi.binary_closing(light, iterations=1) & shield_px
     lines = shield.difference(mask_to_shapes(light, px_mm, sigma=1.5))
+    lines = unary_union([lines] + [font_letter(ch, (c0 * px_mm, -r1 * px_mm, c1 * px_mm, -r0 * px_mm))
+                                   for ch, (c0, r0, c1, r1) in zip("FCB", letters)])
     x0, y0, x1, y1 = shield.bounds
     t = lambda geom: affinity.translate(geom, -(x0 + x1) / 2, -y1)
     shield, lines = t(shield), t(lines)
