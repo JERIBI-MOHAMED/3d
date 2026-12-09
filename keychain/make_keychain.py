@@ -830,7 +830,7 @@ LOGOS = {
                  colors=("#ededed", "#1c1c1c"), border=0, tab_overlap=1.8),
     # FC Barcelona line-art from a photo of a printed one: white shield, black lines raised 1.0 mm
     "fcb": dict(name="FC Barcelona", crest=crest_fcb, base="white", top="black", relief_t=1.0,
-                colors=("#ededed", "#1c1c1c"), border=0, tab_overlap=2.0),
+                colors=("#ededed", "#1c1c1c"), border=0, tab_overlap=2.0, tab_on_outline=True),
 }
 
 
@@ -844,7 +844,11 @@ def build_2d(logo):
         left_edge = outline.intersection(box(x0, y0, x0 + 1.0, y1))
         tab_c = (x0 - TAB_R + logo.get("tab_overlap", 1.5), left_edge.centroid.y)
     else:
-        tab_c = (0, y1 + TAB_R - logo.get("tab_overlap", 1.5))
+        top = y1
+        if logo.get("tab_on_outline"):
+            # the outline dips at x = 0 (e.g. a shield's arched top): sit the tab on the outline there
+            top = outline.intersection(LineString([(0, y0 - 1), (0, y1 + 1)])).bounds[3]
+        tab_c = (0, top + TAB_R - logo.get("tab_overlap", 1.5))
     tab = Point(*tab_c).buffer(TAB_R, 128)
     hole = Point(*tab_c).buffer(HOLE_R, 128)
     base = unary_union([outline, tab]).difference(hole)

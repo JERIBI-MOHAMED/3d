@@ -183,8 +183,8 @@ Without the CFS: single-color STL in white, pause at 3.40 mm and switch to black
 
 ### FC Barcelona keychain (`fcb`)
 
-Line-art crest traced from a photo of a printed one (`keychain/fcb_reference.jpg`), **50 x 58.5 x 4.2 mm**: a 3.2 mm **white** shield and tab with the **black** lines raised 1.0 mm.
-The photo's thin hanging loop is replaced by the usual 4.5 mm ring tab. Glints on the textured black outline are kept black; the white areas are the large light regions. The blobby printed "FCB" is redrawn in DejaVu Sans Bold, each letter in its traced box, so the B keeps its holes.
+Line-art crest traced from a photo of a printed one (`keychain/fcb_reference.jpg`), **50 x 55.7 x 4.2 mm**: a 3.2 mm **white** shield and tab with the **black** lines raised 1.0 mm.
+The photo's thin hanging loop is replaced by the usual 4.5 mm ring tab, set on the dip of the arched top (`tab_on_outline`). Glints on the textured black outline are kept black; the white areas are the large light regions. The blobby printed "FCB" is redrawn in DejaVu Sans Bold, each letter in its traced box, so the B keeps its holes.
 
 **K2 SE + CFS:** `stl/fcb_keychain_2color.3mf` is preset with `white_base` on filament 1 (white, 1A) and `black_relief` on 2 (black, 1B): one color change at 3.40 mm.
 Without the CFS: single-color STL in white, pause at 3.40 mm and switch to black.
