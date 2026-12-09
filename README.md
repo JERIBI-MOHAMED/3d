@@ -52,7 +52,7 @@ Fit checks (boolean): block/top 0 interference when seated, door swings freely 1
 Each keychain is a colored base with a key-ring tab (4.5 mm hole) and the crest's details raised on top in the second color. The crests sit on their shield plus a 1.2 mm outline.
 The Brand is a **cut-out**: the black base follows the symbol (1.5 mm outline), so the triangles inside the diamonds are open, and the ring tab overlaps the tip of the stem for strength.
 Regenerate after changing the parameters at the top of the script:
-`pip install shapely trimesh svgelements manifold3d mapbox_earcut matplotlib scipy && python3 keychain/make_keychain.py [css|ca|brand|est|est_flat|moon|sleep|mafia|flame|lorenzo|lorenzo_tag|kratos|goku|all]`
+`pip install shapely trimesh svgelements manifold3d mapbox_earcut matplotlib scipy && python3 keychain/make_keychain.py [css|ca|brand|est|est_flat|moon|sleep|mafia|flame|lorenzo|lorenzo_tag|kratos|goku|fcb|all]`
 
 Files in `stl/`, `<p>` = `css`, `ca`, `brand` or `est`:
 
@@ -179,6 +179,14 @@ Round medallion like the photo, **45 x 53.2 x 4.2 mm**: a 3.2 mm **white** disc 
 The glyph is from the system font WenQuanYi Zen Hei (`fonts-wqy-zenhei`), made bolder by 0.9 mm. Change the character or the sizes in `crest_kanji()`.
 
 **K2 SE + CFS:** `stl/goku_keychain_2color.3mf` is preset with `white_base` on filament 1 (white, 1A) and `black_relief` on 2 (black, 1B): one color change at 3.40 mm.
+Without the CFS: single-color STL in white, pause at 3.40 mm and switch to black.
+
+### FC Barcelona keychain (`fcb`)
+
+Line-art crest traced from a photo of a printed one (`keychain/fcb_reference.jpg`), **50 x 58.5 x 4.2 mm**: a 3.2 mm **white** shield and tab with the **black** lines raised 1.0 mm.
+The photo's thin hanging loop is replaced by the usual 4.5 mm ring tab. Glints on the textured black outline are kept black; the white areas are the large light regions.
+
+**K2 SE + CFS:** `stl/fcb_keychain_2color.3mf` is preset with `white_base` on filament 1 (white, 1A) and `black_relief` on 2 (black, 1B): one color change at 3.40 mm.
 Without the CFS: single-color STL in white, pause at 3.40 mm and switch to black.
 
 # Logo to SVG (`svg/raster_to_svg.py`)

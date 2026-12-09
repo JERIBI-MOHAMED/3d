@@ -727,6 +727,48 @@ def crest_kanji(char="悟", disc_d=45.0, ring_w=2.0, char_h=29.0, bold=0.9):
     return shield, top
 
 
+def crest_fcb(width=50.0):
+    """FC Barcelona line-art crest rebuilt from a photo of a printed one (fcb_reference.jpg, straight front view).
+
+    Dark pixels -> black lines raised on a white shield; the shield is the outer black outline filled. The photo's
+    hanging ring (centered near column 703) is cut off along a line bridging the top arch under it: build_2d adds
+    the usual tab. `width` is the shield width in mm.
+    """
+    from PIL import Image
+    from scipy import ndimage as ndi
+    g = np.array(Image.open(os.path.join(HERE, "fcb_reference.jpg")).convert("L")).astype(float)
+    dark = g < 110
+    lab, n = ndi.label(dark)
+    sizes = ndi.sum(dark, lab, range(1, n + 1))
+    dark = np.r_[False, sizes >= 40][lab]                                 # drop print-texture specks
+    shield_px = ndi.binary_fill_holes(lab == (np.argmax(sizes) + 1))
+    # cut the ring: under it, the shield top follows a straight line between the arch on either side
+    xa, xb = 630, 776
+    top = lambda x: np.nonzero(shield_px[:, x])[0].min()
+    ya, yb = top(xa), top(xb)
+    rows = np.arange(g.shape[0])[:, None]
+    cols = np.arange(xa, xb + 1)[None, :]
+    shield_px[:, xa:xb + 1] &= rows >= ya + (yb - ya) * (cols - xa) / (xb - xa)
+    shield_px = ndi.binary_opening(shield_px, iterations=2)
+    ys, xs = np.nonzero(shield_px)
+    px_mm = width / (xs.max() - xs.min() + 1)
+    shield = mask_to_shapes(shield_px, px_mm, sigma=1.5)
+    shield = max(getattr(shield, "geoms", [shield]), key=lambda p: p.area)
+    # the white areas are the big light regions; light specks on the textured black (glints) stay black
+    light = shield_px & ~dark
+    light = ndi.binary_opening(light, iterations=1)
+    lab, n = ndi.label(light)
+    light = np.r_[False, ndi.sum(light, lab, range(1, n + 1)) >= 120][lab]
+    light = ndi.binary_closing(light, iterations=1) & shield_px
+    lines = shield.difference(mask_to_shapes(light, px_mm, sigma=1.5))
+    x0, y0, x1, y1 = shield.bounds
+    t = lambda geom: affinity.translate(geom, -(x0 + x1) / 2, -y1)
+    shield, lines = t(shield), t(lines)
+    black = thicken(lines, MIN_STROKE / 2)
+    white = thicken(shield.difference(black), 0.17).intersection(shield)   # white gaps >= 0.34 mm
+    return shield, shield.difference(white)
+
+
 LOGOS = {
     "css": dict(name="CS Sfaxien", crest=crest_css, base="black", top="white", relief_t=0.8,
                 colors=("#0d0d0d", "#f2f2f2")),
@@ -763,6 +805,9 @@ LOGOS = {
     # Goku medallion: white disc and tab, black ring and kanji raised 1.0 mm (like the photo)
     "goku": dict(name="Goku kanji", crest=crest_kanji, base="white", top="black", relief_t=1.0,
                  colors=("#ededed", "#1c1c1c"), border=0, tab_overlap=1.8),
+    # FC Barcelona line-art from a photo of a printed one: white shield, black lines raised 1.0 mm
+    "fcb": dict(name="FC Barcelona", crest=crest_fcb, base="white", top="black", relief_t=1.0,
+                colors=("#ededed", "#1c1c1c"), border=0, tab_overlap=2.0),
 }
 
 
